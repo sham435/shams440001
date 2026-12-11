@@ -1,0 +1,165 @@
+{
+  "project_name": "Shams44",
+  "working_directory": "/Users/sham4/shams44",
+  "tech_stack": [
+    "Vite+React (builder frontend)",
+    "Node 24 ESM + Express (builder server)",
+    "PostgreSQL via pg (shams44_ prefixed tables)",
+    "Monaco Editor (@monaco-editor/react)",
+    "Tailwind CSS v3 (builder + template)",
+    "node:test"
+  ],
+  "constraints": [
+    "Only ONE task in_progress at a time",
+    "Never delete task_history - append only",
+    "Always write memory before responding",
+    "Generated projects under projects/<id>/shams44/ must stay separate from builder source",
+    "Never expose provider secrets to frontend",
+    "Never execute arbitrary shell from browser input",
+    "Application database is PostgreSQL (DATABASE_URL, shams44_ prefixed tables)"
+  ],
+  "task_history": [
+    {
+      "id": "M00-M10",
+      "description": "Discovery, six planning docs, builder MVP (dashboard/workspace/Monaco/agent/template/build/preview), Postgres persistence, security checks; 12/12 tests pass; builder + generated template builds verified end-to-end",
+      "timestamp": "2026-12-11T20:50:00Z",
+      "files_changed": [
+        "docs/project-plan/",
+        "server/",
+        "client/",
+        "templates/shams44/",
+        "tests/",
+        "package.json",
+        "vite.config.js"
+      ],
+      "status": "completed",
+      "executed_in": "/Users/sham4/shams44"
+    },
+    {
+      "id": "F-01",
+      "description": "JWT HS256 + scrypt + shams44_sessions; register/login/logout/me; X-User-Id trust removed; production fail-closed without AUTH_SECRET; 127.0.0.1 bind; 21/21 tests pass (9 new auth/IDOR/expiry/revocation); builder build PASS; no commit",
+      "timestamp": "2026-12-11T21:20:00Z",
+      "files_changed": [
+        "server/services/auth.js",
+        "server/routes/auth.js",
+        "server/routes/projects.js",
+        "server/index.js",
+        "server/db.js",
+        "client/src/api.js",
+        "client/src/App.jsx",
+        "client/src/components/Dashboard.jsx",
+        "client/src/components/Workspace.jsx",
+        "tests/auth.integration.test.js",
+        "docs/project-plan/ (all six)"
+      ],
+      "status": "completed",
+      "executed_in": "/Users/sham4/shams44"
+    },
+    {
+      "id": "F-02",
+      "description": "Postgres job queue (SKIP LOCKED claim, leases/heartbeat, retry/backoff, cancel, stale recovery), dedicated worker process, SSE streaming, agent review-before-apply diffs, dev servers supervised in API; initDb advisory-lock fix; 31/31 tests PASS; live worker install+build+preview E2E PASS; no commit",
+      "timestamp": "2026-12-11T22:00:00Z",
+      "files_changed": [
+        "server/worker.js",
+        "server/services/jobs.js",
+        "server/services/diff.js",
+        "server/services/agent.js",
+        "server/services/exec.js",
+        "server/routes/projects.js",
+        "server/db.js",
+        "client/src/api.js",
+        "client/src/components/Workspace.jsx",
+        "tests/jobs.integration.test.js",
+        "package.json",
+        "docs/project-plan/ (5 files)"
+      ],
+      "status": "completed",
+      "executed_in": "/Users/sham4/shams44"
+    }
+  ],
+  "current_task": {
+    "id": "F-02",
+    "description": "Dedicated Postgres-backed background worker: durable jobs, SSE, review-before-apply diffs, recovery/cancel/retry",
+    "status": "completed",
+    "started_at": "2026-12-11T21:30:00Z"
+  },
+  "next_tasks": [
+    "F-03 Container-isolated builds, custom domains"
+  ],
+  "user_preferences": {},
+  "known_files": {
+    "docs/project-plan/schema.md": "PostgreSQL shams44_* schema + generated-project filesystem schema",
+    "docs/project-plan/blueprint.md": "Product requirements, MVP vs future",
+    "docs/project-plan/milestones.md": "M00-M10 roadmap",
+    "docs/project-plan/architecture.md": "Technical architecture",
+    "docs/project-plan/integration.md": "Postgres/AI/editor/exec integrations + env vars",
+    "docs/project-plan/todos.md": "Task checklist synced with implementation",
+    "server/db.js": "pg Pool + idempotent shams44_* DDL",
+    "server/services/projectFs.js": "Path-confined filesystem service + version snapshots",
+    "server/services/agent.js": "Repo-aware agent (mock + openai providers)",
+    "server/services/exec.js": "Allowlisted build runner",
+    "templates/shams44/": "Canonical generated-app template (separate from builder source)",
+    "client/src/components/Workspace.jsx": "Workspace: explorer + Monaco + agent + preview",
+    "server/worker.js": "Dedicated background worker (npm run worker)",
+    "server/services/jobs.js": "Postgres job queue core"
+  },
+  "blockers": [],
+  "changed_files": {
+    "entries": [
+      {
+        "path": "docs/project-plan/*.md",
+        "step": "M00",
+        "status": "VERIFIED",
+        "tldr": "Six planning documents; PostgreSQL decision recorded"
+      },
+      {
+        "path": "server/*",
+        "step": "M01-M09",
+        "status": "VERIFIED",
+        "tldr": "Express API, Postgres DDL, fs/agent/exec services, ownership + traversal security"
+      },
+      {
+        "path": "client/*",
+        "step": "M02-M05,M07",
+        "status": "VERIFIED",
+        "tldr": "Dashboard + workspace (Monaco, agent panel, preview); production build passes"
+      },
+      {
+        "path": "templates/shams44/*",
+        "step": "M06",
+        "status": "VERIFIED",
+        "tldr": "Exact required structure, App.css empty, relative base for preview; generated app installs+builds"
+      },
+      {
+        "path": "tests/*",
+        "step": "M10",
+        "status": "VERIFIED",
+        "tldr": "12 node:test tests (paths/jsonc/exec/fs/agent) all pass"
+      },
+      {
+        "path": "server/services/auth.js + server/routes/auth.js",
+        "step": "F-01",
+        "status": "VERIFIED",
+        "tldr": "scrypt passwords, HS256 JWT, server sessions with revocation, requireAuth, login rate limit"
+      },
+      {
+        "path": "server/routes/projects.js, server/index.js, client/*",
+        "step": "F-01",
+        "status": "VERIFIED",
+        "tldr": "X-User-Id trust removed everywhere; auth gate + logout UI; 127.0.0.1 local-only bind; CORS localhost+credentials"
+      },
+      {
+        "path": "server/worker.js + server/services/jobs.js",
+        "step": "F-02",
+        "status": "VERIFIED",
+        "tldr": "Durable Postgres jobs: atomic claim, per-project serialization, lease/heartbeat, retry, cancel, recovery; bounded-concurrency worker"
+      },
+      {
+        "path": "server/routes/projects.js, client Workspace/api",
+        "step": "F-02",
+        "status": "VERIFIED",
+        "tldr": "202 enqueue, SSE events, approve/reject diffs before any write, build jobs in worker, dev supervised in API"
+      }
+    ]
+  }
+}

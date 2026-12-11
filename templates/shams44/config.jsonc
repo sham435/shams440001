@@ -1,0 +1,10 @@
+{
+  // Shams44 generated project configuration
+  "name": "shams44_test0001",
+  "site": {
+    "installCommand": "npm install",
+    "buildCommand": "npm run build",
+    "serveCommand": "npm run dev",
+    "outputDirectory": "./dist"
+  }
+}
