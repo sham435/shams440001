@@ -75,17 +75,36 @@
       ],
       "status": "completed",
       "executed_in": "/Users/sham4/shams44"
+    },
+    {
+      "id": "F-03",
+      "description": "Docker-isolated install/build jobs (hardened args, offline build network, no host secrets), custom domains + slug-subdomain Host routing (auth-gated, public opt-in), template deps fix; real Docker E2E verified; suite 36/36 PASS; committed 2d4c00a and pushed",
+      "timestamp": "2026-12-11T23:00:00Z",
+      "files_changed": [
+        "server/services/containerExec.js",
+        "server/services/domains.js",
+        "server/worker.js",
+        "server/index.js",
+        "server/routes/projects.js",
+        "server/db.js",
+        "client/src/api.js",
+        "client/src/components/Workspace.jsx",
+        "client/src/components/Dashboard.jsx",
+        "templates/shams44/package.json",
+        "tests/f03.integration.test.js",
+        "docs/project-plan/ (5 files)"
+      ],
+      "status": "completed",
+      "executed_in": "/Users/sham4/shams44"
     }
   ],
   "current_task": {
-    "id": "F-02",
-    "description": "Dedicated Postgres-backed background worker: durable jobs, SSE, review-before-apply diffs, recovery/cancel/retry",
+    "id": "F-03",
+    "description": "Container-isolated builds + custom domains",
     "status": "completed",
-    "started_at": "2026-12-11T21:30:00Z"
+    "started_at": "2026-12-11T22:30:00Z"
   },
-  "next_tasks": [
-    "F-03 Container-isolated builds, custom domains"
-  ],
+  "next_tasks": [],
   "user_preferences": {},
   "known_files": {
     "docs/project-plan/schema.md": "PostgreSQL shams44_* schema + generated-project filesystem schema",
@@ -159,6 +178,18 @@
         "step": "F-02",
         "status": "VERIFIED",
         "tldr": "202 enqueue, SSE events, approve/reject diffs before any write, build jobs in worker, dev supervised in API"
+      },
+      {
+        "path": "server/services/containerExec.js",
+        "step": "F-03",
+        "status": "VERIFIED",
+        "tldr": "Hardened docker run argv; install bridge / build none; no host env; BUILD_ISOLATION modes; real container install+build PASS"
+      },
+      {
+        "path": "server/services/domains.js + server/index.js",
+        "step": "F-03",
+        "status": "VERIFIED",
+        "tldr": "Custom-domain CRUD + Host routing (<slug>.shams44.local); owner-session gated, public opt-in env"
       }
     ]
   }
