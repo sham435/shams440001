@@ -44,6 +44,7 @@ Timestamps are `TIMESTAMPTZ DEFAULT NOW()`; JSON payloads use `JSONB`.
 | `description` | TEXT | From creation prompt |
 | `root_path` | TEXT NOT NULL | Relative: `projects/<id>/shams44` |
 | `status` | TEXT | `draft` \| `building` \| `built` \| `failed` \| `running` |
+| `custom_domain` | TEXT NULL | F-03 bare hostname, globally unique (partial index `shams44_projects_domain_key`) |
 | `created_at`, `updated_at`, `last_opened_at` | TIMESTAMPTZ | |
 
 Indexes: `shams44_idx_projects_owner(owner_id)`, UNIQUE `shams44_projects_slug_key(owner_id, slug)`.

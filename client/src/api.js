@@ -35,6 +35,8 @@ export const api = {
     request(`/api/projects/${enc(id)}`, { method: "PATCH", body: JSON.stringify({ name }) }),
   deleteProject: (id) => request(`/api/projects/${enc(id)}`, { method: "DELETE" }),
   duplicateProject: (id) => request(`/api/projects/${enc(id)}/duplicate`, { method: "POST", body: "{}" }),
+  setDomain: (id, domain) =>
+    request(`/api/projects/${enc(id)}/domain`, { method: "PATCH", body: JSON.stringify({ domain }) }),
   getTree: (id) => request(`/api/projects/${enc(id)}/tree`),
   getFile: (id, p) => request(`/api/projects/${enc(id)}/file?path=${enc(p)}`),
   saveFile: (id, p, content) =>

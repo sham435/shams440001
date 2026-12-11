@@ -7,6 +7,7 @@ import {
 } from "./services/jobs.js";
 import { planAgent } from "./services/agent.js";
 import { executeRun } from "./services/exec.js";
+import { buildImage, dockerAvailable, executeRunContainer, isolationMode } from "./services/containerExec.js";
 import { readProjectFile } from "./services/projectFs.js";
 import { lineDiff } from "./services/diff.js";
 import { assertAuthConfig } from "./services/auth.js";
@@ -82,7 +83,19 @@ async function handleBuild(job, { signal, checkCancel, onProgress }) {
     buffer = "";
     await addEvent(job.id, job.project_id, "log", chunk.slice(0, 4000), null);
   };
-  const result = await executeRun(builderRoot, project, kind, {
+  // F-03 isolation: container when available (or required), else host fallback.
+  const mode = isolationMode();
+  let useContainer = false;
+  if (mode === "container") {
+    if (!(await dockerAvailable())) throw nonRetryable("Docker unavailable but BUILD_ISOLATION=container");
+    useContainer = true;
+  } else if (mode === "auto") {
+    useContainer = await dockerAvailable();
+  }
+  const runner = useContainer ? executeRunContainer : executeRun;
+  await addEvent(job.id, job.project_id, "progress",
+    useContainer ? `Running ${kind} in container (${buildImage()})…` : `Running ${kind} on host (isolation=${mode})…`);
+  const result = await runner(builderRoot, project, kind, {
     signal,
     onLog: (s) => { buffer += s; if (buffer.length > 2000) { flush(true).catch(() => {}); } },
   });
@@ -96,13 +109,19 @@ async function handleBuild(job, { signal, checkCancel, onProgress }) {
     exitCode: result.exitCode,
     status: result.status,
     logTail: (result.log || "").slice(-4000),
+    isolated: useContainer,
+    image: useContainer ? buildImage() : null,
+    container: result.container || null,
   };
 }
 
 async function executeJob(job) {
   const controller = new AbortController();
   let timedOut = false;
-  const timeoutMs = job.kind === "agent" ? AGENT_TIMEOUT_MS : 0;
+  const buildTimeoutMs = job.payload?.kind === "install"
+    ? Number(process.env.INSTALL_JOB_TIMEOUT_MS || 10 * 60 * 1000)
+    : Number(process.env.BUILD_JOB_TIMEOUT_MS || 5 * 60 * 1000);
+  const timeoutMs = job.kind === "agent" ? AGENT_TIMEOUT_MS : buildTimeoutMs;
   const timer = timeoutMs > 0 ? setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs) : null;
 
   const checkCancel = () => { if (controller.signal.aborted) throw cancelledError(); };

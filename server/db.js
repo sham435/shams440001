@@ -99,6 +99,9 @@ async function runDdl(db) {
     CREATE INDEX IF NOT EXISTS shams44_idx_agent_msgs
       ON shams44_agent_messages(session_id, created_at);
     ALTER TABLE shams44_users ADD COLUMN IF NOT EXISTS password_hash TEXT;
+    ALTER TABLE shams44_projects ADD COLUMN IF NOT EXISTS custom_domain TEXT;
+    CREATE UNIQUE INDEX IF NOT EXISTS shams44_projects_domain_key
+      ON shams44_projects(custom_domain) WHERE custom_domain IS NOT NULL;
     CREATE TABLE IF NOT EXISTS shams44_sessions (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES shams44_users(id) ON DELETE CASCADE,

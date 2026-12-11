@@ -35,6 +35,27 @@ Install/build execute in the worker (`executeRun`); dev servers stay under
 the API process's supervised child lifecycle. Env: `WORKER_CONCURRENCY` (2),
 `WORKER_POLL_MS` (500), `JOB_LEASE_SEC` (30), `AGENT_JOB_TIMEOUT_MS`.
 
+## Container-isolated builds (F-03)
+Worker install/build jobs run via `docker run` (argv only, allowlisted npm
+commands from `config.jsonc`): project bind-mounted at `/work`, `--rm`,
+`--memory` (1g), `--cpus` (1), `--pids-limit 128`, `--cap-drop ALL`,
+`no-new-privileges`, host uid/gid, `HOME=/tmp` + npm cache in `/tmp`.
+Networks: install=`bridge` (registry access), build=`none` (fully offline).
+No host env/secrets are passed. Env: `BUILD_ISOLATION` (auto|container|host,
+default auto), `BUILD_IMAGE` (node:22-alpine), `BUILD_MEMORY`,
+`BUILD_CPUS`, `BUILD_NETWORK_INSTALL`, `BUILD_NETWORK_BUILD`,
+`BUILD_TIMEOUT_MS`, `BUILD_JOB_TIMEOUT_MS`, `INSTALL_JOB_TIMEOUT_MS`.
+Note: template build tooling lives in `dependencies` so production
+`npm install` (NODE_ENV=production) installs Vite.
+
+## Custom domains (F-03)
+`PATCH /api/projects/:id/domain` `{domain}` (bare hostname, globally unique;
+empty/null clears). Resolution: exact `custom_domain`, else
+`<slug>.<SHAMS44_BASE_DOMAIN>` (default `shams44.local`, unambiguous only).
+Local use: add `127.0.0.1 <domain>` to `/etc/hosts`; server still binds
+`127.0.0.1`. Domain previews require the owner's session cookie by default;
+set `SHAMS44_PUBLIC_DOMAINS=1` to serve publicly (opt-in risk).
+
 ## Build runner
 Commands read from generated project's `config.jsonc` (`site.*Command`), parsed
 via JSONC stripper, matched against allowlist regexes (npm install/run build/run dev/
@@ -70,6 +91,10 @@ without a valid `AUTH_SECRET` fails closed at startup. Server binds
 | `AI_API_KEY` | Provider key (server only) | — |
 | `AI_MODEL` | Model name | `gpt-4o-mini` |
 | `BUILD_TIMEOUT_MS` | Exec timeout override | per-kind defaults |
+| `BUILD_ISOLATION` | `auto`\|`container`\|`host` build isolation | `auto` |
+| `BUILD_IMAGE` | Container image | `node:22-alpine` |
+| `SHAMS44_BASE_DOMAIN` | Slug-subdomain base for custom domains | `shams44.local` |
+| `SHAMS44_PUBLIC_DOMAINS` | `1` = unauthenticated domain previews | off (auth required) |
 
 ## Failure handling
 AI/network errors → recorded as agent message + API error (no silent swallow).

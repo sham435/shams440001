@@ -11,6 +11,7 @@ import {
   addEvent, cancelJob, enqueueJob, getJobRow, isTerminal,
   listJobEvents, listProjectJobs, publicJob,
 } from "../services/jobs.js";
+import { normalizeDomain } from "../services/domains.js";
 import { requireAuth } from "../services/auth.js";
 
 function err(status, code, message) {
@@ -23,6 +24,7 @@ function pub(p) {
   if (!p) return null;
   return {
     id: p.id, name: p.name, slug: p.slug, description: p.description,
+    customDomain: p.custom_domain || null,
     status: p.status, rootPath: p.root_path,
     createdAt: p.created_at, updatedAt: p.updated_at, lastOpenedAt: p.last_opened_at,
   };
@@ -120,6 +122,33 @@ export function createProjectsRouter(builderRoot) {
         [req.project.id, name ?? null, description ?? null]
       );
       res.json({ project: pub(r.rows[0]) });
+    } catch (e) { next(e); }
+  });
+
+  // F-03 custom domain: set (string) or clear (null/""). Owner-only; unique globally.
+  router.patch("/projects/:id/domain", requireProject, async (req, res, next) => {
+    try {
+      const raw = req.body?.domain;
+      let domain = null;
+      if (raw !== null && raw !== undefined && String(raw).trim() !== "") {
+        domain = normalizeDomain(String(raw));
+        const clash = await query(
+          `SELECT id FROM shams44_projects WHERE custom_domain=$1 AND id<>$2`,
+          [domain, req.project.id]
+        );
+        if (clash.rows[0]) throw err(409, "CONFLICT", `Domain already in use: ${domain}`);
+      }
+      let updated;
+      try {
+        updated = await query(
+          `UPDATE shams44_projects SET custom_domain=$2, updated_at=NOW() WHERE id=$1 RETURNING *`,
+          [req.project.id, domain]
+        );
+      } catch (e) {
+        if (e.code === "23505") throw err(409, "CONFLICT", `Domain already in use: ${domain}`);
+        throw e;
+      }
+      res.json({ project: pub(updated.rows[0]) });
     } catch (e) { next(e); }
   });
 

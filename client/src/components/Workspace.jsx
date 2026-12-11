@@ -59,7 +59,7 @@ function TreeNode({ node, depth, expanded, toggle, onOpen, onRename, onDelete, q
   );
 }
 
-export default function Workspace({ project, user, onLogout, onBack, toast }) {
+export default function Workspace({ project, user, onLogout, onBack, onProjectChange, toast }) {
   const [tree, setTree] = useState([]);
   const [expanded, setExpanded] = useState(() => new Set(["src"]));
   const [files, setFiles] = useState({}); // path -> {content, saved}
@@ -320,7 +320,7 @@ export default function Workspace({ project, user, onLogout, onBack, toast }) {
         <button onClick={onBack} className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm">← Dashboard</button>
         <div className="min-w-0">
           <p className="truncate font-semibold">{project.name}</p>
-          <p className="truncate text-xs text-neutral-400">{project.slug} · {project.rootPath}</p>
+          <p className="truncate text-xs text-neutral-400">{project.slug} · {project.rootPath}{project.customDomain ? ` · 🌐 ${project.customDomain}` : ""}</p>
         </div>
         <span className="text-xs text-neutral-400">{dirty ? "● Unsaved changes" : saving ? "Saving…" : "Saved"}</span>
         <div className="ml-auto flex flex-wrap gap-2 text-sm">
@@ -331,6 +331,15 @@ export default function Workspace({ project, user, onLogout, onBack, toast }) {
           <button onClick={() => runExec("build")} disabled={!!execBusy} className="rounded-md border border-neutral-700 px-3 py-1.5 disabled:opacity-40">Build</button>
           <button onClick={() => runExec("dev")} disabled={!!execBusy} className="rounded-md border border-neutral-700 px-3 py-1.5 disabled:opacity-40">Dev</button>
           <button onClick={stopDev} className="rounded-md border border-neutral-700 px-3 py-1.5">Stop dev</button>
+          <button onClick={async () => {
+            const v = window.prompt("Custom domain (bare hostname, e.g. myapp.local) — empty clears.\nLocal use: add '127.0.0.1 <domain>' to /etc/hosts.", project.customDomain || "");
+            if (v === null) return;
+            try {
+              const r = await api.setDomain(project.id, v.trim() || null);
+              onProjectChange?.(r.project);
+              toast(r.project.customDomain ? `Domain set: ${r.project.customDomain}` : "Domain cleared", "success");
+            } catch (e) { toast(e.message, "error"); }
+          }} className="rounded-md border border-neutral-700 px-3 py-1.5">Domain</button>
           <button onClick={() => { setShowPreview((s) => !s); setPreviewKey((k) => k + 1); }} className="rounded-md border border-neutral-700 px-3 py-1.5">
             {showPreview ? "Hide preview" : "Preview"}
           </button>

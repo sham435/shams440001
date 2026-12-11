@@ -43,6 +43,8 @@ flowchart LR
 - `server/worker.js` — dedicated worker process (`npm run worker`): bounded concurrency (`WORKER_CONCURRENCY`), agent planning → proposed diffs (no writes until approve), build execution via `executeRun`, timeouts + abort-on-cancel.
 - `server/services/diff.js` — bounded LCS line diffs for review UI.
 - Job/SSE routes in projects router: `POST .../agent/chat` + `POST .../exec` (install/build) enqueue (202); `GET .../jobs`, `GET .../jobs/:id`, `POST .../cancel|approve|reject`, `GET .../jobs/:id/events` (SSE). Dev servers remain supervised children of the API process.
+- `server/services/containerExec.js` — F-03: install/build inside disposable Docker containers (bind-mount project only, `--memory/--cpus/--pids-limit`, `--cap-drop ALL`, no-new-privileges, install network=bridge / build network=none, host uid/gid, HOME=/tmp; never host env/secrets). Mode via `BUILD_ISOLATION` (auto→container if Docker present, container→fail-closed without Docker, host→legacy runner).
+- `server/services/domains.js` — F-03 custom domains: hostname validation/normalization, exact-domain + `<slug>.<SHAMS44_BASE_DOMAIN>` resolution; Host middleware in `server/index.js` serves confined `dist/` (owner session required unless `SHAMS44_PUBLIC_DOMAINS=1`).
 - `server/routes/` — auth router (`/api/auth/*`), projects router (`requireAuth` + `requireProject` ownership on every route incl. files/versions/agent/exec).
 
 ## State & data flow

@@ -138,6 +138,7 @@ export default function Dashboard({ user, onLogout, onOpen, toast }) {
                 <span className="rounded-full bg-neutral-800 px-2 py-0.5 text-xs text-neutral-300">{p.status}</span>
               </div>
               <p className="mb-3 line-clamp-2 text-sm text-neutral-400">{p.description || "No description"}</p>
+              {p.customDomain && <p className="mb-2 truncate text-xs text-sky-300">🌐 {p.customDomain}</p>}
               <p className="mb-4 text-xs text-neutral-500">Updated {fmtDate(p.updatedAt)} · Created {fmtDate(p.createdAt)}</p>
               <div className="flex flex-wrap gap-2 text-sm">
                 <button onClick={() => act("open", p)} className="rounded-md bg-white px-3 py-1.5 font-medium text-black">Open</button>

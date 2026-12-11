@@ -56,4 +56,10 @@ Status key: TODO · IN_PROGRESS · BLOCKED · DONE
       recovery, SSE (`GET .../jobs/:id/events`), agent proposals require
       approve-before-write; dev servers remain supervised in API process.
       Tests: `tests/jobs.integration.test.js`; suite 31/31 PASS
-- [ ] TODO F-03 Container-isolated builds, custom domains
+- [x] DONE F-03 Container-isolated builds (`server/services/containerExec.js`:
+      hardened `docker run` argv, memory/cpu/pids caps, cap-drop ALL,
+      install=bridge / build=none networks, no host secrets; `BUILD_ISOLATION`
+      auto|container|host) + custom domains (`PATCH .../domain`, Host routing,
+      `<slug>.<SHAMS44_BASE_DOMAIN>`, owner-session-gated unless
+      `SHAMS44_PUBLIC_DOMAINS=1`). Real Docker install+build verified.
+      Tests: `tests/f03.integration.test.js`; suite 36/36 PASS
